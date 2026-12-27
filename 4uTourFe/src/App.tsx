@@ -1,52 +1,38 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Header from './components/Header';
-import SearchModal from './components/SearchModal';
-import BookingModal from './components/BookingModal';
-import ConsultationModal from './components/ConsultationModal';
-import CreateCustomTourModal from './components/CreateCustomTourModal';
-import ProductDetail from './components/ProductDetail';
 import Hero from './components/Hero';
 import BentoGrid from './components/BentoGrid';
 import AudienceBento from './components/AudienceBento';
-import Testimonials from './components/Testimonials';
 import PartnerLogos from './components/PartnerLogos';
 import Footer from './components/Footer';
-
-import ToursPage from './components/ToursPage';
-import DestinationsPage from './components/DestinationsPage';
-import ServicesPage from './components/ServicesPage';
-import BlogPage from './components/BlogPage';
-import AboutPage from './components/AboutPage';
-import PromotionsPage from './components/PromotionsPage';
-import FAQPage from './components/FAQPage';
-import KollectionShopPage from './components/KollectionShopPage';
-
-
-import RetreatDocQuyen from './pages/retreat/retreatdocquyen/RetreatDocQuyen';
-import SapKhoiHanh from './pages/retreat/sapkhoihanh/SapKhoiHanh';
-import KhongTheBoLo from './pages/retreat/khongthebolo/KhongTheBoLo';
-import UuDaiGioChot from './pages/retreat/uudaigiochot/UuDaiGioChot';
-import RetreatHot from './pages/retreat/retreathot/RetreatHot';
 import KhongTheBoLoSection from './components/KhongTheBoLoSection';
 import UuDaiGioChotSection from './components/UuDaiGioChotSection';
 import KhamPhaDiemDenSection from './components/KhamPhaDiemDenSection';
 import KollectionSection from './components/KollectionSection';
-import DepartureCalendarModal from './components/DepartureCalendarModal';
-import AdminDashboard from './components/AdminDashboard';
-import AdminTourEditor from './components/AdminTourEditor';
-import { fetchToursApi, fetchSectionItemsApi } from './services/apiService';
-import { ToastProvider } from './components/ui/Toast';
+import { fetchToursApi } from './services/apiService';
 import { AuthProvider } from './context/AuthContext';
 import { syncToursDataFromApi } from './data/toursData';
-import { syncBlogsDataFromApi } from './data/blogsData';
-import { syncDestinationsDataFromApi } from './data/destinationsData';
-import { syncFaqDataFromApi } from './data/faqData';
-import { syncPartnersDataFromApi } from './data/partnersData';
-import { syncPromotionsDataFromApi } from './data/promotionsData';
-import { syncServicesDataFromApi } from './data/servicesData';
-import { syncTeamDataFromApi } from './data/teamData';
-import { syncTestimonialsDataFromApi } from './data/testimonialsData';
-import { syncAboutDataFromApi } from './data/aboutData';
+
+// Lazy-loaded pages & heavy modals for faster initial load and smoother navigation
+const SearchModal = lazy(() => import('./components/SearchModal'));
+const BookingModal = lazy(() => import('./components/BookingModal'));
+const ConsultationModal = lazy(() => import('./components/ConsultationModal'));
+const DepartureCalendarModal = lazy(() => import('./components/DepartureCalendarModal'));
+const ProductDetail = lazy(() => import('./components/ProductDetail'));
+const ToursPage = lazy(() => import('./components/ToursPage'));
+const DestinationsPage = lazy(() => import('./components/DestinationsPage'));
+const ServicesPage = lazy(() => import('./components/ServicesPage'));
+const BlogPage = lazy(() => import('./components/BlogPage'));
+const AboutPage = lazy(() => import('./components/AboutPage'));
+const PromotionsPage = lazy(() => import('./components/PromotionsPage'));
+const FAQPage = lazy(() => import('./components/FAQPage'));
+const KollectionShopPage = lazy(() => import('./components/KollectionShopPage'));
+const RetreatDocQuyen = lazy(() => import('./pages/retreat/retreatdocquyen/RetreatDocQuyen'));
+const SapKhoiHanh = lazy(() => import('./pages/retreat/sapkhoihanh/SapKhoiHanh'));
+const KhongTheBoLo = lazy(() => import('./pages/retreat/khongthebolo/KhongTheBoLo'));
+const UuDaiGioChot = lazy(() => import('./pages/retreat/uudaigiochot/UuDaiGioChot'));
+const RetreatHot = lazy(() => import('./pages/retreat/retreathot/RetreatHot'));
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 
 export default function App() {
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
@@ -108,7 +94,7 @@ export default function App() {
   const navigateTo = (path: string) => {
     window.history.pushState({}, '', path);
     setCurrentPath(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   const normalizeSlug = (path: string) => {
@@ -280,31 +266,47 @@ export default function App() {
   return (
     <AuthProvider>
       <div className="apple-app" style={{ minHeight: '100vh', background: 'var(--apple-bg)' }}>
-        {/* Search Modal */}
-        <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={navigateTo} />
+        {/* Search Modal (mounted only when open) */}
+        {searchOpen && (
+          <Suspense fallback={null}>
+            <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={navigateTo} />
+          </Suspense>
+        )}
 
-        {/* PayPal Checkout Modal — only for "Đặt Ngay" */}
-        <BookingModal
-          externalOpen={bookingState.open}
-          onExternalClose={handleCloseBooking}
-          selectedTour={bookingState.tour}
-        />
+        {/* PayPal Checkout Modal — only mounted when open */}
+        {bookingState.open && (
+          <Suspense fallback={null}>
+            <BookingModal
+              externalOpen={bookingState.open}
+              onExternalClose={handleCloseBooking}
+              selectedTour={bookingState.tour}
+            />
+          </Suspense>
+        )}
 
         {/* Consultation & Custom Tour Lead Form Modal (2-in-1 Dual Tabs) */}
-        <ConsultationModal
-          externalOpen={consultationState.open}
-          onExternalClose={handleCloseConsultation}
-          initialTab={consultationState.tab}
-          initialDestination={consultationState.destination}
-        />
+        {consultationState.open && (
+          <Suspense fallback={null}>
+            <ConsultationModal
+              externalOpen={consultationState.open}
+              onExternalClose={handleCloseConsultation}
+              initialTab={consultationState.tab}
+              initialDestination={consultationState.destination}
+            />
+          </Suspense>
+        )}
 
-        {/* Interactive Departure Calendar Modal — opened by "Lịch khởi hành" button */}
-        <DepartureCalendarModal
-          isOpen={calendarOpen}
-          onClose={() => setCalendarOpen(false)}
-          onOpenBooking={handleOpenBooking}
-          onNavigate={navigateTo}
-        />
+        {/* Interactive Departure Calendar Modal — only mounted when open */}
+        {calendarOpen && (
+          <Suspense fallback={null}>
+            <DepartureCalendarModal
+              isOpen={calendarOpen}
+              onClose={() => setCalendarOpen(false)}
+              onOpenBooking={handleOpenBooking}
+              onNavigate={navigateTo}
+            />
+          </Suspense>
+        )}
 
         {/* Header — "Đặt Lịch & Tư Vấn" opens Consultation Modal, "Lịch khởi hành" opens Departure Calendar */}
         {!isAdminRoute && (
@@ -319,7 +321,9 @@ export default function App() {
         )}
 
         {/* Conditional Route Rendering */}
-        {renderCurrentRoute()}
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          {renderCurrentRoute()}
+        </Suspense>
 
         {/* Footer */}
         {!isAdminRoute && <Footer onNavigate={navigateTo} />}

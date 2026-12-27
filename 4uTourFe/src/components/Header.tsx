@@ -385,41 +385,41 @@ export default function Header({
   }, []);
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      const scrollY = window.scrollY;
-      if (scrollY > 50) {
-        setScrolled(true);
-        if (!isDetailPage) {
-          setRow2Visible(false);
-        } else {
-          setRow2Visible(true); // Trên trang detail khi cuộn xuống, Row 2 luôn hiển thị cứng 4 menu landing page
-        }
-      } else {
-        setScrolled(false);
-        setRow2Visible(true);
-      }
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const scrollY = window.scrollY;
+        const isScrolled = scrollY > 50;
+        setScrolled(prev => (prev === isScrolled ? prev : isScrolled));
+        const nextRow2Visible = !isScrolled || isDetailPage;
+        setRow2Visible(prev => (prev === nextRow2Visible ? prev : nextRow2Visible));
 
-      // Track active landing page section when on detail page
-      if (isDetailPage) {
-        if (scrollY < 120) {
-          setActiveLandingSection('signals');
-          return;
-        }
+        // Track active landing page section when on detail page
+        if (isDetailPage) {
+          if (scrollY < 120) {
+            setActiveLandingSection(prev => (prev === 'signals' ? prev : 'signals'));
+            return;
+          }
 
-        const sectionIds = ['signals', 'benefits', 'method', 'faq'];
-        const scrollPosition = scrollY + 180;
+          const sectionIds = ['signals', 'benefits', 'method', 'faq'];
+          const scrollPosition = scrollY + 180;
 
-        for (let i = sectionIds.length - 1; i >= 0; i--) {
-          const el = document.getElementById(sectionIds[i]);
-          if (el) {
-            const top = el.getBoundingClientRect().top + scrollY;
-            if (scrollPosition >= top) {
-              setActiveLandingSection(sectionIds[i]);
-              break;
+          for (let i = sectionIds.length - 1; i >= 0; i--) {
+            const el = document.getElementById(sectionIds[i]);
+            if (el) {
+              const top = el.getBoundingClientRect().top + scrollY;
+              if (scrollPosition >= top) {
+                const nextId = sectionIds[i];
+                setActiveLandingSection(prev => (prev === nextId ? prev : nextId));
+                break;
+              }
             }
           }
         }
-      }
+      });
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
