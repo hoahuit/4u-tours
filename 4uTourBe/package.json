@@ -1,0 +1,48 @@
+{
+  "name": "backend-4u",
+  "version": "1.0.0",
+  "description": "4U Retreat LoopBack 4 REST API Service",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc && node .",
+    "start": "tsc && node .",
+    "migrate": "tsc && node ./dist/migrate.js",
+    "prisma:generate": "prisma generate",
+    "import:tours": "node import_excel.js --tours",
+    "import:products": "node import_excel.js --products",
+    "import:all": "node import_excel.js --all",
+    "zip": "powershell -Command \"Compress-Archive -Path dist, src, package.json -DestinationPath backend-update.zip -Force\"",
+    "deploy": "npm run build && npm run zip && scp backend-update.zip tutors@216.92.34.22:~/backend-4u/"
+  },
+  "dependencies": {
+    "@loopback/boot": "^7.0.9",
+    "@loopback/core": "^6.0.9",
+    "@loopback/repository": "^7.0.9",
+    "@loopback/rest": "^14.0.9",
+    "@loopback/rest-explorer": "^7.0.9",
+    "@loopback/service-proxy": "^7.0.9",
+    "@prisma/client": "^5.22.0",
+    "@types/bcryptjs": "^3.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/nodemailer": "^8.0.1",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
+    "express-rate-limit": "^8.7.0",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "loopback-connector-mysql": "^9.0.2",
+    "loopback-connector-postgresql": "^7.1.9",
+    "mysql2": "^3.24.2",
+    "nodemailer": "^9.1.1",
+    "pg": "^8.13.3",
+    "prisma": "^5.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.11.11",
+    "typescript": "~5.2.2"
+  }
+}

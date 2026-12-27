@@ -1,0 +1,422 @@
+import React, { useEffect, useState } from 'react';
+import ScrollReveal from './ScrollReveal';
+import { TOURS_DATA, TourPackage } from '../data/toursData';
+import { fetchToursApi, getImageUrl } from '../services/apiService';
+import { ArrowRight, ChevronDown, Calendar, MapPin } from 'lucide-react';
+import EmptyState from './ui/EmptyState';
+import TourCardSkeleton from './ui/TourCardSkeleton';
+import SmartImage from './ui/SmartImage';
+
+export interface BentoGridProps {
+  onOpenBooking?: (tourData?: any) => void;
+  onNavigate?: (path: string) => void;
+}
+
+export default function BentoGrid({ onOpenBooking, onNavigate }: BentoGridProps) {
+  const [showAll, setShowAll] = useState<boolean>(false);
+  const [tours, setTours] = useState<TourPackage[]>(TOURS_DATA);
+  const [isLoading, setIsLoading] = useState<boolean>(TOURS_DATA.length === 0);
+
+  useEffect(() => {
+    fetchToursApi().then((data) => {
+      if (Array.isArray(data) && data.length > 0) {
+        setTours([...data]);
+      }
+      setIsLoading(false);
+    });
+
+    const handleUpdate = (e: any) => {
+      if (Array.isArray(e.detail)) {
+        setTours([...e.detail]);
+        setIsLoading(false);
+      }
+    };
+    window.addEventListener('tours-data-updated', handleUpdate);
+    return () => window.removeEventListener('tours-data-updated', handleUpdate);
+  }, []);
+
+  // Tours assigned to "Sắp Khởi Hành" (isFeatured = true or category 'sap-khoi-hanh')
+  const featuredTours = tours.filter((t) =>
+    (t.isAdminApproved !== false && (t as any).isAdminAprove !== false) &&
+    (t.isFeatured === true || (Array.isArray(t.categories) && t.categories.includes('sap-khoi-hanh')))
+  );
+
+  const items = featuredTours.map((tour) => ({
+    id: tour.id,
+    slug: tour.slug,
+    image: getImageUrl(tour.heroImage),
+    location: tour.city,
+    category: (tour.categories && tour.categories[0]) || tour.category || 'Tour',
+    title: tour.title,
+    desc: tour.subtitle,
+    price: `${tour.price?.toLocaleString('en-US')} VND`,
+    departureDates: tour.departureDates?.length ? tour.departureDates.join(' • ') : 'Weekly Departures',
+    action: 'Discover MORE',
+    tourObj: tour
+  }));
+
+  const visibleItems = showAll ? items : items.slice(0, 4);
+
+  return (
+    <section
+      id="sap-khoi-hanh"
+      style={{
+        background: '#ffffff',
+        padding: '120px 0 130px',
+        color: '#333333',
+        fontFamily: "'Source Sans Pro', sans-serif",
+        width: '100%',
+        overflow: 'hidden',
+        borderTop: '1px solid rgba(82, 12, 117, 0.08)'
+      }}
+    >
+      <style>{`
+        .dest-editorial-card {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          cursor: pointer;
+          text-decoration: none;
+          color: inherit;
+          background: transparent;
+        }
+        .dest-editorial-img-wrap {
+          position: relative;
+          width: 100%;
+          aspect-ratio: 16 / 10;
+          overflow: hidden;
+          background: #d8e5dc;
+        }
+        .dest-editorial-img-wrap img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center;
+          transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dest-editorial-card:hover .dest-editorial-img-wrap img {
+          transform: scale(1.05);
+        }
+        .dest-editorial-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font-family: 'Work Sans', sans-serif;
+          font-size: 11.5px;
+          font-weight: 700;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          color: #10201B;
+          text-decoration: none;
+          border-bottom: 1.5px solid #10201B;
+          padding-bottom: 4px;
+          transition: all 0.25s ease;
+          margin-top: auto;
+        }
+        .dest-editorial-card:hover .dest-editorial-link {
+          color: #006d36;
+          border-bottom-color: #006d36;
+        }
+        .dest-editorial-btn-more {
+          padding: 14px 38px;
+          border: 1.5px solid #10201B;
+          background: transparent;
+          color: #10201B;
+          font-family: 'Work Sans', sans-serif;
+          font-weight: 700;
+          font-size: 12px;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .dest-editorial-btn-more:hover {
+          background: #10201B;
+          color: #ffffff;
+          transform: translateY(-2px);
+          box-shadow: 0 10px 24px rgba(16, 32, 27, 0.18);
+        }
+        @media (max-width: 900px) {
+          .dest-editorial-grid {
+            grid-template-columns: 1fr !important;
+            gap: 56px !important;
+          }
+          .dest-full-container {
+            padding: 0 20px !important;
+          }
+        }
+      `}</style>
+
+      {/* ── 100% FULL WIDTH CONTAINER ── */}
+      <div style={{ width: '100%', maxWidth: '100%', padding: '0 48px', boxSizing: 'border-box' }} className="dest-full-container">
+
+        {/* ── 1. SECTION HEADER (DESTINATION FORMAT) ── */}
+        <ScrollReveal>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: '24px',
+              marginBottom: '64px',
+              paddingBottom: '32px',
+              borderBottom: '1px solid rgba(16, 32, 27, 0.12)'
+            }}
+          >
+            <div>
+              <span
+                style={{
+                  fontFamily: "'Source Sans Pro', sans-serif",
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  letterSpacing: '0.18em',
+                  textTransform: 'uppercase',
+                  color: '#520c75',
+                  display: 'block',
+                  marginBottom: '10px'
+                }}
+              >
+                Just Released • 2026
+              </span>
+              <h2
+                style={{
+                  fontFamily: "'Source Sans Pro', sans-serif",
+                  fontWeight: 700,
+                  fontSize: 'clamp(32px, 4vw, 48px)',
+                  lineHeight: 1.15,
+                  color: '#111111',
+                  margin: 0
+                }}
+              >
+                Upcoming Departures
+              </h2>
+            </div>
+
+            <p
+              style={{
+                fontFamily: "'Source Sans Pro', sans-serif",
+                fontSize: '16px',
+                color: '#5a4b63',
+                margin: 0,
+                maxWidth: '480px',
+                lineHeight: 1.65,
+                fontWeight: 400
+              }}
+            >
+              Sit back, enjoy, and let us handle all the arrangements on our nearest curated departures across Vietnam.
+            </p>
+          </div>
+        </ScrollReveal>
+
+        {/* ── 2. EDITORIAL 2-COLUMN GRID (AS DESTINATION STYLE) ── */}
+        {isLoading && items.length === 0 ? (
+          <TourCardSkeleton count={2} columns={2} />
+        ) : items.length === 0 ? (
+          <EmptyState
+            title="No upcoming tours yet"
+            description="There are currently no scheduled departures in this category. Please check back soon for new releases!"
+            transparent={true}
+          />
+        ) : (
+          <div
+            className="dest-editorial-grid"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, 1fr)',
+              gap: '64px 44px'
+            }}
+          >
+            {visibleItems.map((item, index) => (
+              <ScrollReveal key={item.id || index} delay={index * 100}>
+                <div
+                  className="dest-editorial-card"
+                  onClick={() => {
+                    if (onNavigate) {
+                      onNavigate(`/tour/${item.slug}`);
+                    } else if (onOpenBooking) {
+                      onOpenBooking(item.tourObj);
+                    }
+                  }}
+                >
+                  {/* Photo Frame with SmartImage & Skeleton Shimmer */}
+                  <div className="dest-editorial-img-wrap">
+                    <SmartImage
+                      src={item.image}
+                      alt={item.title}
+                      aspectRatio="full"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full"
+                    />
+
+                    {/* Minimalist Departure Badge */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '16px',
+                        left: '16px',
+                        background: 'rgba(16, 32, 27, 0.85)',
+                        backdropFilter: 'blur(8px)',
+                        color: '#ffffff',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        letterSpacing: '0.08em',
+                        padding: '6px 14px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        textTransform: 'uppercase',
+                        borderRadius: '4px'
+                      }}
+                    >
+                      <Calendar size={13} color="#ffffff" />
+                      <span>{item.departureDates}</span>
+                    </div>
+
+                    {/* Top Right Category Tag */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '16px',
+                        right: '16px',
+                        background: 'linear-gradient(135deg, #561269 0%, #3b0854 100%)',
+                        backdropFilter: 'blur(10px)',
+                        color: '#ffde59',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        letterSpacing: '0.1em',
+                        padding: '6px 14px',
+                        textTransform: 'uppercase',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(255, 222, 89, 0.45)',
+                        boxShadow: '0 6px 20px rgba(86, 18, 105, 0.35)',
+                        display: 'inline-flex',
+                        alignItems: 'center'
+                      }}
+                    >
+                      Just Released
+                    </div>
+                  </div>
+
+                  {/* Meta Label */}
+                  <div style={{ marginTop: '24px', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span
+                      style={{
+                        fontFamily: "'Work Sans', sans-serif",
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        letterSpacing: '0.14em',
+                        textTransform: 'uppercase',
+                        color: '#527059'
+                      }}
+                    >
+                      {item.location} • {item.category}
+                    </span>
+                  </div>
+
+                  {/* Title Serif */}
+                  <h3
+                    style={{
+                      fontFamily: "'Libre Caslon Text', 'Playfair Display', Georgia, serif",
+                      fontSize: 'clamp(22px, 2.2vw, 28px)',
+                      fontWeight: 400,
+                      lineHeight: 1.25,
+                      color: '#10201B',
+                      margin: '0 0 12px 0'
+                    }}
+                  >
+                    {item.title}
+                  </h3>
+
+                  {/* Description */}
+                  <p
+                    style={{
+                      fontSize: '14.5px',
+                      color: '#405246',
+                      lineHeight: 1.65,
+                      margin: '0 0 24px 0',
+                      fontWeight: 400,
+                      minHeight: '46px'
+                    }}
+                  >
+                    {item.desc}
+                  </p>
+
+                  {/* Bottom: Price & Underline Action */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-end',
+                      justifyContent: 'space-between',
+                      gap: '16px',
+                      marginTop: 'auto',
+                      paddingTop: '18px',
+                      borderTop: '1px solid rgba(16, 32, 27, 0.1)'
+                    }}
+                  >
+                    <div>
+                      <span
+                        style={{
+                          display: 'block',
+                          fontSize: '10.5px',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.12em',
+                          color: '#520c75',
+                          fontWeight: 700,
+                          marginBottom: '2px'
+                        }}
+                      >
+                        Starting from
+                      </span>
+                      <span
+                        style={{
+                          fontFamily: "'Source Sans Pro', sans-serif",
+                          fontSize: '22px',
+                          fontWeight: 700,
+                          color: '#561269'
+                        }}
+                      >
+                        {item.price}
+                      </span>
+                    </div>
+
+                    <span className="dest-editorial-link">
+                      <span>{item.action}</span>
+                      <ArrowRight size={14} />
+                    </span>
+                  </div>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        )}
+
+        {/* ── 3. VIEW ALL / COLLAPSE BUTTON ── */}
+        {items.length > 4 && (
+          <ScrollReveal>
+            <div style={{ textAlign: 'center', marginTop: '64px' }}>
+              <button
+                className="dest-editorial-btn-more"
+                onClick={() => setShowAll(!showAll)}
+              >
+                <span>{showAll ? 'Show Less' : `View All Upcoming (${items.length})`}</span>
+                <ChevronDown
+                  size={15}
+                  style={{
+                    transform: showAll ? 'rotate(180deg)' : 'none',
+                    transition: 'transform 0.3s ease'
+                  }}
+                />
+              </button>
+            </div>
+          </ScrollReveal>
+        )}
+
+      </div>
+    </section>
+  );
+}
