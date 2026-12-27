@@ -28,7 +28,6 @@ import {
   LucideIcon
 } from 'lucide-react';
 import { fetchMenuCategoriesApi, getCachedQuery, MenuCategoryItem } from '../services/apiService';
-import { getMockCategories } from '../data/mockData';
 
 export interface HeaderProps {
   currentPath?: string;
@@ -357,7 +356,7 @@ export default function Header({
     if (cached && Array.isArray(cached) && cached.length > 0) {
       return cached;
     }
-    return getMockCategories();
+    return [];
   });
   const [activeLandingSection, setActiveLandingSection] = useState<string>('signals');
 
@@ -496,6 +495,9 @@ export default function Header({
         };
       });
     }
+    if (liveCategories.length === 0) {
+      return [];
+    }
     return DEFAULT_FIXED_PARENT_MENUS;
   }, [liveCategories]);
 
@@ -506,7 +508,7 @@ export default function Header({
     );
 
     if (parentCats.length === 0) {
-      return FOUR_U_TOURS_MENU_DATA;
+      return [];
     }
 
     return parentCats.map((parent) => {

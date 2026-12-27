@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ScrollReveal from './ScrollReveal';
 import { fetchProductsApi, KollectionProduct, getImageUrl } from '../services/apiService';
-import { DEFAULT_NOMAD_PRODUCTS } from './KollectionShopPage';
 import { Sparkles, ArrowRight, Star } from 'lucide-react';
 
 export interface KollectionSectionProps {
@@ -9,7 +8,7 @@ export interface KollectionSectionProps {
 }
 
 export default function KollectionSection({ onNavigate }: KollectionSectionProps) {
-  const [products, setProducts] = useState<KollectionProduct[]>(DEFAULT_NOMAD_PRODUCTS);
+  const [products, setProducts] = useState<KollectionProduct[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   useEffect(() => {
@@ -18,7 +17,7 @@ export default function KollectionSection({ onNavigate }: KollectionSectionProps
         setProducts(data);
       }
     }).catch(() => {
-      setProducts(DEFAULT_NOMAD_PRODUCTS);
+      setProducts([]);
     });
   }, []);
 

@@ -63,7 +63,7 @@ export const normalizeCategoryStr = (str = '') =>
 
 export default function KollectionShopPage({ currentPath = '/kollection-4u', onNavigate }: KollectionShopPageProps) {
   const toast = useToast();
-  const [products, setProducts] = useState<KollectionProduct[]>(DEFAULT_NOMAD_PRODUCTS);
+  const [products, setProducts] = useState<KollectionProduct[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [liveMenuCategories, setLiveMenuCategories] = useState<any[]>([]);
@@ -132,10 +132,10 @@ export default function KollectionShopPage({ currentPath = '/kollection-4u', onN
         });
         setProducts(normalized);
       } else {
-        setProducts(DEFAULT_NOMAD_PRODUCTS);
+        setProducts([]);
       }
     } catch (err: any) {
-      setProducts(DEFAULT_NOMAD_PRODUCTS);
+      setProducts([]);
     } finally {
       setLoading(false);
     }
