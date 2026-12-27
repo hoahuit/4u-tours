@@ -649,12 +649,12 @@ export async function fetchToursApi(forceRefresh = false) {
         headers: { Accept: 'application/json' },
       });
       if (!response.ok) {
-        console.warn(`[API Service] Failed to fetch live tours (${response.status}), falling back to mock tours.`);
+        console.warn(`[API Service] Failed to fetch live tours (${response.status}).`);
         isBackendOffline = true;
-        return setCachedQuery('tours', getMockTours());
+        return [];
       }
       const rawList = await response.json();
-      if (Array.isArray(rawList) && rawList.length > 0) {
+      if (Array.isArray(rawList)) {
         isBackendOffline = false;
         const parsedList = rawList.map(parseTourJsonFields);
         setCachedQuery('tours', parsedList);
@@ -662,11 +662,11 @@ export async function fetchToursApi(forceRefresh = false) {
         syncToursDataFromApi(parsedList);
         return parsedList;
       }
-      return setCachedQuery('tours', getMockTours());
+      return [];
     } catch (err) {
-      console.warn(`[API Service] Backend unreachable at ${API_BASE_URL}, using fallback mock data.`);
+      console.warn(`[API Service] Backend unreachable at ${API_BASE_URL}.`, err);
       isBackendOffline = true;
-      return setCachedQuery('tours', getMockTours());
+      return [];
     } finally {
       setTimeout(() => {
         inflightToursPromise = null;
@@ -837,7 +837,7 @@ export async function fetchSectionItemsApi(section: string, forceRefresh = false
       });
       if (!response.ok) {
         isBackendOffline = true;
-        return setCachedQuery(cacheKey, getSectionMockFallback(section));
+        return [];
       }
       const data = await response.json();
       if (Array.isArray(data)) {
@@ -848,10 +848,10 @@ export async function fetchSectionItemsApi(section: string, forceRefresh = false
         isBackendOffline = false;
         return setCachedQuery(cacheKey, data);
       }
-      return setCachedQuery(cacheKey, getSectionMockFallback(section));
+      return [];
     } catch (err) {
       isBackendOffline = true;
-      return setCachedQuery(cacheKey, getSectionMockFallback(section));
+      return [];
     } finally {
       setTimeout(() => {
         inflightSectionPromises[section] = null;
